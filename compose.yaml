@@ -1,0 +1,24 @@
+services:
+  localstack:
+    image: localstack/localstack
+    ports:
+      - "4566:4566"   # LocalStack gateway
+    environment:
+      - DEBUG=0
+      - SERVICES=s3,dynamodb
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - S3_BUCKET=backtest-results
+      - DDB_TABLE=backtest-jobs
+    depends_on:
+      - localstack
